@@ -52,9 +52,9 @@ public class PlanController {
     @GetMapping
     @Operation(
             summary = "Get all plans",
-            description = "Requires JWT.\n\nRoles: USER, ADMIN"
+            description = "Returns all plans, including inactive plans. Requires ADMIN."
     )
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<PlanResponse>> findAll() {
         return ResponseEntity.ok(planService.findAll());
     }
@@ -85,15 +85,15 @@ public class PlanController {
 
     @GetMapping("/operator/{operatorId}")
     @Operation(
-            summary = "Get plans by operator",
-            description = "Requires JWT.\n\nRoles: USER, ADMIN"
+            summary = "Get active plans by operator",
+            description = "Returns active plans belonging to a specific operator."
     )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public ResponseEntity<List<PlanResponse>> findByOperatorId(
+    public ResponseEntity<List<PlanResponse>> findActiveByOperatorId(
             @PathVariable Long operatorId) {
 
         return ResponseEntity.ok(
-                planService.findByOperatorId(operatorId)
+                planService.findActiveByOperatorId(operatorId)
         );
     }
 

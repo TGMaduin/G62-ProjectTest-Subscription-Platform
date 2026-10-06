@@ -10,6 +10,7 @@ public record PlanResponse(
         String name,
         ServiceType serviceType,
         BigDecimal price,
+        Integer dataLimit,
         boolean active,
         Long operatorId,
         String operatorName,

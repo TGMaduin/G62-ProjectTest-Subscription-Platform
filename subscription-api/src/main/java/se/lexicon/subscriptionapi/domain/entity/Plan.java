@@ -36,6 +36,9 @@ public class Plan {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    @PositiveOrZero(message = "Data limit must be zero or greater")
+    private Integer dataLimit;
+
     @Column(nullable = false)
     private boolean active = true;
 

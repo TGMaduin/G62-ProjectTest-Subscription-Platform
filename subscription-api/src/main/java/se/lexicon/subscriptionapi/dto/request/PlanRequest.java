@@ -19,6 +19,9 @@ public record PlanRequest(
         @PositiveOrZero(message = "Price must be zero or greater")
         BigDecimal price,
 
+        @PositiveOrZero(message = "Data limit must be zero or greater")
+        Integer dataLimit,
+
         @NotNull(message = "Operator ID is required")
         Long operatorId,
 

@@ -18,7 +18,7 @@ public interface PlanService {
 
     List<PlanResponse> findActiveByServiceType(ServiceType serviceType);
 
-    List<PlanResponse> findByOperatorId(Long operatorId);
+    List<PlanResponse> findActiveByOperatorId(Long operatorId);
 
     PlanResponse update(Long id, PlanRequest request);
 

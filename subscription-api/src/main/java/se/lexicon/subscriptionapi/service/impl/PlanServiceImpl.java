@@ -36,6 +36,7 @@ public class PlanServiceImpl implements PlanService {
         plan.setName(request.name());
         plan.setServiceType(request.serviceType());
         plan.setPrice(request.price());
+        plan.setDataLimit(request.dataLimit());
         plan.setActive(request.active());
         plan.setOperator(operator);
 
@@ -83,8 +84,8 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PlanResponse> findByOperatorId(Long operatorId) {
-        return planRepository.findByOperatorId(operatorId)
+    public List<PlanResponse> findActiveByOperatorId(Long operatorId) {
+        return planRepository.findByActiveTrueAndOperatorId(operatorId)
                 .stream()
                 .map(planMapper::toResponse)
                 .toList();
@@ -106,6 +107,7 @@ public class PlanServiceImpl implements PlanService {
         plan.setName(request.name());
         plan.setServiceType(request.serviceType());
         plan.setPrice(request.price());
+        plan.setDataLimit(request.dataLimit());
         plan.setActive(request.active());
         plan.setOperator(operator);
 
