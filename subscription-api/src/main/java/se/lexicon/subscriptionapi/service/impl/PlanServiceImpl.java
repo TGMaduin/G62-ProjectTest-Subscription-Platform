@@ -8,6 +8,8 @@ import se.lexicon.subscriptionapi.domain.entity.Operator;
 import se.lexicon.subscriptionapi.domain.entity.Plan;
 import se.lexicon.subscriptionapi.dto.request.PlanRequest;
 import se.lexicon.subscriptionapi.dto.response.PlanResponse;
+import se.lexicon.subscriptionapi.exception.BusinessRuleException;
+import se.lexicon.subscriptionapi.exception.ResourceNotFoundException;
 import se.lexicon.subscriptionapi.mapper.PlanMapper;
 import se.lexicon.subscriptionapi.repository.OperatorRepository;
 import se.lexicon.subscriptionapi.repository.PlanRepository;
@@ -28,7 +30,7 @@ public class PlanServiceImpl implements PlanService {
     public PlanResponse create(PlanRequest request) {
 
         Operator operator = operatorRepository.findById(request.operatorId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Operator not found with id: " + request.operatorId()
                 ));
 
@@ -50,7 +52,7 @@ public class PlanServiceImpl implements PlanService {
     public PlanResponse findById(Long id) {
         return planRepository.findById(id)
                 .map(planMapper::toResponse)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Plan not found with id: " + id
                 ));
     }
@@ -95,12 +97,12 @@ public class PlanServiceImpl implements PlanService {
     public PlanResponse update(Long id, PlanRequest request) {
 
         Plan plan = planRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Plan not found with id: " + id
                 ));
 
         Operator operator = operatorRepository.findById(request.operatorId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Operator not found with id: " + request.operatorId()
                 ));
 
@@ -119,7 +121,7 @@ public class PlanServiceImpl implements PlanService {
     @Override
     public void delete(Long id) {
         if (!planRepository.existsById(id)) {
-            throw new IllegalArgumentException(
+            throw new ResourceNotFoundException(
                     "Plan not found with id: " + id
             );
         }

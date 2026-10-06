@@ -9,6 +9,8 @@ import se.lexicon.subscriptionapi.domain.entity.Plan;
 import se.lexicon.subscriptionapi.domain.entity.Subscription;
 import se.lexicon.subscriptionapi.dto.request.SubscriptionRequest;
 import se.lexicon.subscriptionapi.dto.response.SubscriptionResponse;
+import se.lexicon.subscriptionapi.exception.BusinessRuleException;
+import se.lexicon.subscriptionapi.exception.ResourceNotFoundException;
 import se.lexicon.subscriptionapi.mapper.SubscriptionMapper;
 import se.lexicon.subscriptionapi.repository.CustomerRepository;
 import se.lexicon.subscriptionapi.repository.PlanRepository;
@@ -34,17 +36,17 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             SubscriptionRequest request) {
 
         Customer customer = customerRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Customer not found with email: " + customerEmail
                 ));
 
         Plan plan = planRepository.findById(request.planId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Plan not found with id: " + request.planId()
                 ));
 
         if (!plan.isActive()) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Cannot subscribe to an inactive plan"
             );
         }
@@ -57,7 +59,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 );
 
         if (alreadySubscribed) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Customer already has an active subscription for service type: "
                             + plan.getServiceType()
             );
@@ -80,7 +82,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     public SubscriptionResponse findById(Long id) {
         return subscriptionRepository.findById(id)
                 .map(subscriptionMapper::toResponse)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Subscription not found with id: " + id
                 ));
     }
@@ -99,7 +101,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     public List<SubscriptionResponse> findByCustomerEmail(String customerEmail) {
 
         Customer customer = customerRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Customer not found with email: " + customerEmail
                 ));
 
@@ -114,7 +116,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     public List<SubscriptionResponse> findActiveByCustomerEmail(String customerEmail) {
 
         Customer customer = customerRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Customer not found with email: " + customerEmail
                 ));
 
@@ -131,18 +133,18 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     public SubscriptionResponse cancel(Long id, String customerEmail) {
 
         Subscription subscription = subscriptionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Subscription not found with id: " + id
                 ));
 
         if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Subscription does not belong to authenticated customer"
             );
         }
 
         if (subscription.getStatus() == SubscriptionStatus.CANCELLED) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Subscription is already cancelled"
             );
         }
@@ -163,29 +165,29 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             String customerEmail) {
 
         Subscription subscription = subscriptionRepository.findById(subscriptionId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Subscription not found with id: " + subscriptionId
                 ));
 
         if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Subscription does not belong to authenticated customer"
             );
         }
 
         if (subscription.getStatus() != SubscriptionStatus.ACTIVE) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Cannot change plan for a cancelled subscription"
             );
         }
 
         Plan newPlan = planRepository.findById(newPlanId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Plan not found with id: " + newPlanId
                 ));
 
         if (!newPlan.isActive()) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "Cannot change to an inactive plan"
             );
         }
@@ -193,14 +195,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         Plan currentPlan = subscription.getPlan();
 
         if (currentPlan.getServiceType() != newPlan.getServiceType()) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "New plan must have the same service type"
             );
         }
 
         if (!currentPlan.getOperator().getId()
                 .equals(newPlan.getOperator().getId())) {
-            throw new IllegalStateException(
+            throw new BusinessRuleException(
                     "New plan must belong to the same operator"
             );
         }
