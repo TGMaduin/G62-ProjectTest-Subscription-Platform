@@ -42,9 +42,9 @@ public class PlanController {
     @GetMapping("/{id}")
     @Operation(
             summary = "Get plan by ID",
-            description = "Requires JWT.\n\nRoles: USER, ADMIN"
+            description = "Requires JWT.\n\nRoles: ADMIN"
     )
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PlanResponse> findById(@PathVariable Long id) {
         return ResponseEntity.ok(planService.findById(id));
     }
