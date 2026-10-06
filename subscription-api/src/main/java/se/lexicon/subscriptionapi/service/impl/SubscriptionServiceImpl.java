@@ -29,11 +29,13 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private final SubscriptionMapper subscriptionMapper;
 
     @Override
-    public SubscriptionResponse create(SubscriptionRequest request) {
+    public SubscriptionResponse create(
+            String customerEmail,
+            SubscriptionRequest request) {
 
-        Customer customer = customerRepository.findById(request.customerId())
+        Customer customer = customerRepository.findByEmail(customerEmail)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Customer not found with id: " + request.customerId()
+                        "Customer not found with email: " + customerEmail
                 ));
 
         Plan plan = planRepository.findById(request.planId())
@@ -94,8 +96,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubscriptionResponse> findByCustomerId(Long customerId) {
-        return subscriptionRepository.findByCustomerId(customerId)
+    public List<SubscriptionResponse> findByCustomerEmail(String customerEmail) {
+
+        Customer customer = customerRepository.findByEmail(customerEmail)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Customer not found with email: " + customerEmail
+                ));
+
+        return subscriptionRepository.findByCustomerId(customer.getId())
                 .stream()
                 .map(subscriptionMapper::toResponse)
                 .toList();
@@ -103,10 +111,15 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubscriptionResponse> findActiveByCustomerId(Long customerId) {
-        return subscriptionRepository
-                .findByCustomerIdAndStatus(
-                        customerId,
+    public List<SubscriptionResponse> findActiveByCustomerEmail(String customerEmail) {
+
+        Customer customer = customerRepository.findByEmail(customerEmail)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Customer not found with email: " + customerEmail
+                ));
+
+        return subscriptionRepository.findByCustomerIdAndStatus(
+                        customer.getId(),
                         SubscriptionStatus.ACTIVE
                 )
                 .stream()
@@ -115,12 +128,18 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public SubscriptionResponse cancel(Long id) {
+    public SubscriptionResponse cancel(Long id, String customerEmail) {
 
         Subscription subscription = subscriptionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Subscription not found with id: " + id
                 ));
+
+        if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
+            throw new IllegalStateException(
+                    "Subscription does not belong to authenticated customer"
+            );
+        }
 
         if (subscription.getStatus() == SubscriptionStatus.CANCELLED) {
             throw new IllegalStateException(
@@ -130,6 +149,63 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
         subscription.setStatus(SubscriptionStatus.CANCELLED);
         subscription.setEndDate(LocalDateTime.now());
+
+        Subscription updatedSubscription =
+                subscriptionRepository.save(subscription);
+
+        return subscriptionMapper.toResponse(updatedSubscription);
+    }
+
+    @Override
+    public SubscriptionResponse changePlan(
+            Long subscriptionId,
+            Long newPlanId,
+            String customerEmail) {
+
+        Subscription subscription = subscriptionRepository.findById(subscriptionId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Subscription not found with id: " + subscriptionId
+                ));
+
+        if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
+            throw new IllegalStateException(
+                    "Subscription does not belong to authenticated customer"
+            );
+        }
+
+        if (subscription.getStatus() != SubscriptionStatus.ACTIVE) {
+            throw new IllegalStateException(
+                    "Cannot change plan for a cancelled subscription"
+            );
+        }
+
+        Plan newPlan = planRepository.findById(newPlanId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Plan not found with id: " + newPlanId
+                ));
+
+        if (!newPlan.isActive()) {
+            throw new IllegalStateException(
+                    "Cannot change to an inactive plan"
+            );
+        }
+
+        Plan currentPlan = subscription.getPlan();
+
+        if (currentPlan.getServiceType() != newPlan.getServiceType()) {
+            throw new IllegalStateException(
+                    "New plan must have the same service type"
+            );
+        }
+
+        if (!currentPlan.getOperator().getId()
+                .equals(newPlan.getOperator().getId())) {
+            throw new IllegalStateException(
+                    "New plan must belong to the same operator"
+            );
+        }
+
+        subscription.setPlan(newPlan);
 
         Subscription updatedSubscription =
                 subscriptionRepository.save(subscription);

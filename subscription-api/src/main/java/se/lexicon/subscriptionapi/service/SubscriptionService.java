@@ -7,15 +7,21 @@ import java.util.List;
 
 public interface SubscriptionService {
 
-    SubscriptionResponse create(SubscriptionRequest request);
+    SubscriptionResponse create(String customerEmail, SubscriptionRequest request);
 
     SubscriptionResponse findById(Long id);
 
     List<SubscriptionResponse> findAll();
 
-    List<SubscriptionResponse> findByCustomerId(Long customerId);
+    List<SubscriptionResponse> findByCustomerEmail(String customerEmail);
 
-    List<SubscriptionResponse> findActiveByCustomerId(Long customerId);
+    List<SubscriptionResponse> findActiveByCustomerEmail(String customerEmail);
 
-    SubscriptionResponse cancel(Long id);
+    SubscriptionResponse cancel(Long id, String customerEmail);
+
+    SubscriptionResponse changePlan(
+            Long subscriptionId,
+            Long newPlanId,
+            String customerEmail
+    );
 }
