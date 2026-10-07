@@ -17,4 +17,6 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     List<Plan> findByActiveTrueAndOperatorId(Long operatorId);
 
     boolean existsByName(String name);
+
+    boolean existsByOperatorId(Long operatorId);
 }

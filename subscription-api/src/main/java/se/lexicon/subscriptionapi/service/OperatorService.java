@@ -10,4 +10,6 @@ public interface OperatorService {
     OperatorResponse findById(Long id);
     OperatorResponse findByName(String name);
     List<OperatorResponse> findAll();
+    OperatorResponse update(Long id, OperatorRequest request);
+    void delete(Long id);
 }

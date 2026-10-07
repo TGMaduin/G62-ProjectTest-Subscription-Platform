@@ -51,4 +51,28 @@ public class OperatorController {
     public ResponseEntity<List<OperatorResponse>> findAll() {
         return ResponseEntity.ok(operatorService.findAll());
     }
+
+    @PutMapping("/{id}")
+    @Operation(
+            summary = "Update operator",
+            description = "Requires JWT.\n\nRoles: ADMIN"
+    )
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OperatorResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody OperatorRequest request) {
+
+        return ResponseEntity.ok(operatorService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+            summary = "Delete operator",
+            description = "Requires JWT.\n\nRoles: ADMIN"
+    )
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        operatorService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

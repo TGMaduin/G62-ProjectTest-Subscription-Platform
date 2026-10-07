@@ -10,6 +10,7 @@ import se.lexicon.subscriptionapi.exception.BusinessRuleException;
 import se.lexicon.subscriptionapi.exception.ResourceNotFoundException;
 import se.lexicon.subscriptionapi.mapper.OperatorMapper;
 import se.lexicon.subscriptionapi.repository.OperatorRepository;
+import se.lexicon.subscriptionapi.repository.PlanRepository;
 import se.lexicon.subscriptionapi.service.OperatorService;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class OperatorServiceImpl implements OperatorService {
 
     private final OperatorRepository operatorRepository;
     private final OperatorMapper operatorMapper;
+    private final PlanRepository planRepository;
 
     @Override
     @Transactional
@@ -55,5 +57,44 @@ public class OperatorServiceImpl implements OperatorService {
         return operatorRepository.findAll().stream()
                 .map(operatorMapper::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public OperatorResponse update(Long id, OperatorRequest request) {
+        Operator operator = operatorRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Operator not found with id: " + id
+                ));
+
+        if (!operator.getName().equals(request.name())
+                && operatorRepository.existsByName(request.name())) {
+            throw new BusinessRuleException(
+                    "Operator name already exists: " + request.name()
+            );
+        }
+
+        operator.setName(request.name());
+
+        Operator updatedOperator = operatorRepository.save(operator);
+        return operatorMapper.toResponse(updatedOperator);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        if (!operatorRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "Operator not found with id: " + id
+            );
+        }
+
+        if (planRepository.existsByOperatorId(id)) {
+            throw new BusinessRuleException(
+                    "Cannot delete operator with existing plans"
+            );
+        }
+
+        operatorRepository.deleteById(id);
     }
 }
