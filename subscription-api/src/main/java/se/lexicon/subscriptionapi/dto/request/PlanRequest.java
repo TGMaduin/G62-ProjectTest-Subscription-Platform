@@ -25,6 +25,7 @@ public record PlanRequest(
         @NotNull(message = "Operator ID is required")
         Long operatorId,
 
-        boolean active
+        @NotNull(message = "Active status is required")
+        Boolean active
 ) {
 }
