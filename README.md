@@ -231,3 +231,80 @@ Navigate to the `subscription-api` directory and run `SubscriptionApiApplication
 Once the app is running, access the Swagger UI at:
 `http://localhost:8080/swagger-ui.html`
 
+---
+
+# Running the Application
+
+## Prerequisites
+
+Make sure the following are installed:
+
+- Java 25
+- Maven
+- Docker and Docker Compose
+
+## Start the Infrastructure
+
+From the project root, start MySQL and Redis:
+
+~~~bash
+docker compose up -d
+~~~
+
+You can verify that the containers are running with:
+
+~~~bash
+docker compose ps
+~~~
+
+The application uses:
+
+- MySQL on host port `3307`
+- Redis on port `6379`
+
+## Build and Test
+
+Run the test suite from the project root:
+
+~~~bash
+mvn clean test
+~~~
+
+## Start the Application
+
+Start the Spring Boot application from the `subscription-api` module:
+
+~~~bash
+mvn -pl subscription-api spring-boot:run
+~~~
+
+Alternatively, run `SubscriptionApiApplication` directly from IntelliJ IDEA.
+
+## Swagger UI
+
+Once the application is running, the API can be explored through Swagger UI:
+
+`http://localhost:8080/swagger-ui.html`
+
+Authentication is handled using JWT bearer tokens. Log in through the authentication endpoint and use the returned token with Swagger's **Authorize** button.
+
+## Seeded Users
+
+The application automatically creates the following users for testing:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `password` |
+| Customer | `user@example.com` | `password` |
+
+The admin user can manage operators and plans. The customer user can browse active plans and manage their own subscriptions.
+
+## Seed Data
+
+On startup, the application also creates sample data including:
+
+- Two operators
+- Multiple Internet and Mobile plans
+- Both active and inactive plans
+
+The seed process checks for existing data before creating the predefined operators and plans.
