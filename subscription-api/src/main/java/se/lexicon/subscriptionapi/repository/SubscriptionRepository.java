@@ -21,4 +21,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             SubscriptionStatus status,
             ServiceType serviceType
     );
+
+    boolean existsByPlanId(Long planId);
 }

@@ -13,6 +13,7 @@ import se.lexicon.subscriptionapi.exception.ResourceNotFoundException;
 import se.lexicon.subscriptionapi.mapper.PlanMapper;
 import se.lexicon.subscriptionapi.repository.OperatorRepository;
 import se.lexicon.subscriptionapi.repository.PlanRepository;
+import se.lexicon.subscriptionapi.repository.SubscriptionRepository;
 import se.lexicon.subscriptionapi.service.PlanService;
 
 import java.util.List;
@@ -25,6 +26,7 @@ public class PlanServiceImpl implements PlanService {
     private final PlanRepository planRepository;
     private final OperatorRepository operatorRepository;
     private final PlanMapper planMapper;
+    private final SubscriptionRepository subscriptionRepository;
 
     @Override
     public PlanResponse create(PlanRequest request) {
@@ -123,6 +125,12 @@ public class PlanServiceImpl implements PlanService {
         if (!planRepository.existsById(id)) {
             throw new ResourceNotFoundException(
                     "Plan not found with id: " + id
+            );
+        }
+
+        if (subscriptionRepository.existsByPlanId(id)) {
+            throw new BusinessRuleException(
+                    "Cannot delete plan with existing subscriptions"
             );
         }
 
