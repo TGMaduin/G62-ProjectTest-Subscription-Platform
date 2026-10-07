@@ -10,6 +10,7 @@ import se.lexicon.subscriptionapi.domain.entity.Subscription;
 import se.lexicon.subscriptionapi.dto.request.SubscriptionRequest;
 import se.lexicon.subscriptionapi.dto.response.SubscriptionResponse;
 import se.lexicon.subscriptionapi.exception.BusinessRuleException;
+import se.lexicon.subscriptionapi.exception.ForbiddenOperationException;
 import se.lexicon.subscriptionapi.exception.ResourceNotFoundException;
 import se.lexicon.subscriptionapi.mapper.SubscriptionMapper;
 import se.lexicon.subscriptionapi.repository.CustomerRepository;
@@ -138,7 +139,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 ));
 
         if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
-            throw new BusinessRuleException(
+            throw new ForbiddenOperationException(
                     "Subscription does not belong to authenticated customer"
             );
         }
@@ -170,7 +171,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 ));
 
         if (!subscription.getCustomer().getEmail().equals(customerEmail)) {
-            throw new BusinessRuleException(
+            throw new ForbiddenOperationException(
                     "Subscription does not belong to authenticated customer"
             );
         }
