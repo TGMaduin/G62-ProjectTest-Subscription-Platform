@@ -38,3 +38,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local secrets ###
+.env
+.env.*
+!.env.example
+.run/
+
+### JVM crash diagnostics ###
+hs_err_pid*.log
+replay_pid*.log

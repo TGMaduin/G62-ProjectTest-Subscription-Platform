@@ -1,10 +1,13 @@
+server:
+  address: 127.0.0.1
+
 spring:
   application:
     name: subscription-api
   datasource:
     url: jdbc:mysql://localhost:3307/subscription_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Stockholm
     username: root
-    password: root
+    password: ${MYSQL_ROOT_PASSWORD}
     hikari:
       pool-name: HikariJpaPool
       maximum-pool-size: 10
@@ -23,7 +26,7 @@ spring:
       hibernate:
         format_sql: true
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     database-platform: org.hibernate.dialect.MySQLDialect
 
 springdoc:
@@ -36,7 +39,7 @@ springdoc:
 
 app:
   jwt:
-    secret: "V2VyeUxpbm9fUmFuZG9tX1NlY3JldF9LZXlfRm9yX1N1YnNjcmlwdGlvbl9BcGlfQXBwbGljYXRpb25fR2VuZXJhdGVkX0J5X01lX0Zvcl9TZWN1cml0eQ=="
+    secret: ${JWT_SECRET}
     expiration-ms: 86400000
   security:
     token-blacklist:
