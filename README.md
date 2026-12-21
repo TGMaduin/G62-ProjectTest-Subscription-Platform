@@ -1,310 +1,264 @@
-![Lexicon Logo](https://lexicongruppen.se/media/wi5hphtd/lexicon-logo.svg)
+# Subscription Platform
 
-# ProjectTest – Subscription Platform
+A REST API for managing internet and mobile subscriptions,
+built with Java, Spring Boot, MySQL and Redis.
 
-**Project Type:** Backend REST API (Spring Boot + JPA)
+The platform allows service providers to manage their subscription
+plans and customers to browse, create, change and cancel subscriptions.
 
-## Overview
+## Project Background
 
-You will extend and complete an existing backend project for a **Subscription Management Platform**.  
-The system allows service providers to offer subscription plans, while customers can browse plans and manage their
-subscriptions.
+Developed as an individual project during the Lexicon Java
+Fullstack Developer programme.
 
-Your implementation must follow the functional and technical requirements described below.
+The project extends a starter application provided by
+[Simon Elbrink](https://github.com/SimonElbrink).
 
----
+[Original starter repository](https://github.com/SimonElbrink/G62-ProjectTest-Subscription-Platform)
 
-## Scenario
+My contributions include:
 
-You are building a backend for a **subscription management platform** used by multiple service providers (**operators**).
+- Domain modelling for plans and subscriptions.
+- JPA repositories and database relationships.
+- Transactional services and business rule enforcement.
+- REST controllers, DTOs and MapStruct mappings.
+- Role-based access and resource ownership checks.
+- Custom exception handling and request validation.
+- Extended seed data and local development configuration.
+- An isolated application context test using H2.
 
-Operators offer subscription plans in two categories:
+## Features
 
-### Internet Services
+### Administration
 
-- Fiber 50
-- Fiber 100
-- Fiber 300
+- Create, update and delete service providers.
+- Manage active and inactive subscription plans.
+- View and manage customer accounts.
+- Prevent deletion of plans with existing subscriptions.
+- Prevent deletion of operators with existing plans.
 
-### Mobile Services
+### Customer functionality
 
-- Mobile Basic
-- Mobile Plus
-- Mobile Unlimited
+- Register and manage a personal account.
+- Browse active plans by service type or operator.
+- Create subscriptions.
+- View active and historical subscriptions.
+- Change subscription plans.
+- Cancel subscriptions.
 
-Each operator maintains its own catalog of plans.
+### Authentication and Authorization
 
-Each plan contains:
-
-- Name
-- Price
-- Service type (Internet or Mobile)
-- Optional data limit
-- Active/Inactive status
-
-Customers can:
-
-- Register and manage their profile
-- Browse operators and active plans
-- Subscribe to plans
-- Change plans
-- Cancel subscriptions
-
----
+- JWT-based authentication.
+- Role-based authorization using Spring Security.
+- Ownership checks for customer accounts and subscriptions.
+- BCrypt password hashing.
+- Redis-based token blacklisting on logout.
 
 ## Business Rules
 
-- A customer may have **at most one active subscription per service type**:
-    - One Internet subscription
-    - One Mobile subscription
+- A customer may have one active internet subscription
+  and one active mobile subscription.
+- Only active plans can be subscribed to.
+- Plan changes must remain within the same operator
+  and service type.
+- Cancelled subscriptions retain their cancellation date.
+- Customers cannot modify subscriptions belonging to
+  other customers.
+- Plans with existing subscriptions cannot be deleted.
 
-- A subscription is created with status **ACTIVE**
-- Cancelled subscriptions must store a cancellation date
-- Only **active plans** are visible and subscribable
-- Plan changes are allowed **only within the same operator and same service type**
-
-Violations of these rules must result in meaningful custom exceptions.
-
----
-
-## Actors
-
-| Actor        | Responsibilities                          |
-|--------------|-------------------------------------------|
-| **Admin**    | Create and manage operators and plans     |
-| **Customer** | Browse plans and manage own subscriptions |
-
----
-
-### Domain Analysis
+## Domain Model
 
 ```mermaid
 erDiagram
-    CUSTOMER ||--o{ SUBSCRIPTION: has
-    PLAN ||--o{ SUBSCRIPTION: used_by
-    OPERATOR ||--o{ PLAN: offers
-    CUSTOMER ||--|| CUSTOMER_DETAIL: has
+    CUSTOMER ||--o{ SUBSCRIPTION : has
+    PLAN ||--o{ SUBSCRIPTION : used_by
+    OPERATOR ||--o{ PLAN : offers
+    CUSTOMER ||--o| CUSTOMER_DETAIL : has
 ```
-## Entity Requirements
 
-- Define JPA relationships and ownership
-- Add required fields to `Plan` and `Subscription`
-- Use enums where applicable (service type, subscription status)
-- Enable auditing (`createdAt`, `updatedAt`)
-- Add constraints (unique, not null, length, etc.)
+## Technology Stack
 
----
+| Technology | Purpose |
+|---|---|
+| Java 25 | Programming language |
+| Spring Boot 4 | Application framework |
+| Spring Data JPA | Database persistence |
+| Spring Security | Authentication and authorization |
+| JWT | Stateless authentication |
+| MySQL | Relational database |
+| Redis | Token blacklisting |
+| MapStruct | Entity and DTO mapping |
+| Lombok | Boilerplate reduction |
+| Swagger / OpenAPI | Interactive API documentation |
+| Maven | Build and dependency management |
+| Docker Compose | Local infrastructure |
+| JUnit and H2 | Application context testing |
 
-## Service Layer
+## Architecture
 
-- Implement services for all domain operations
-- Use `@Transactional` on write operations
-- Enforce business rules inside services
-- Throw custom exceptions for invalid operations
+The application follows a layered architecture.
 
----
+```mermaid
+flowchart TD
+    A[REST Client / Swagger] --> B[Spring Security]
+    B --> C[REST Controllers]
+    C --> D[Service Layer]
+    D --> E[JPA Repositories]
+    E --> F[(MySQL)]
+    D --> G[DTO Mappers]
+    B --> H[(Redis)]
+```
 
-## DTOs, Mapping & Validation
-
-- Use DTOs (records recommended)
-- Do **not** expose entities in controllers
-- Use validation annotations (`@NotNull`, `@NotBlank`, etc.)
-- Convert between Entity and DTO using MapStruct or manual mappers
-
----
-
-## REST API & Security
-
-- Controllers for **Plan** and **Subscription**
-- Role-based access:
-  - ADMIN → manage operators & plans
-  - CUSTOMER → manage own subscriptions
-- Return correct HTTP status codes
-- Global exception handling
-- (Optional) Swagger annotations
-
-### Required API Functionality
-
-Expose endpoints that support the following operations.
-
-#### Plan API
-
-**ADMIN must be able to:**
-- Create a plan
-- Update a plan
-- Delete a plan
-- View all plans (active and inactive)
-
-**CUSTOMER must be able to:**
-- View all active plans
-- View active plans by service type (Internet / Mobile)
-- View plans belonging to a specific operator
-
----
-
-#### Subscription API
-
-**CUSTOMER must be able to:**
-- Subscribe to a plan
-- View their own subscriptions
-- Change subscription plan
-- Cancel subscription
-
-The API must enforce the business rules defined in this document (for example: one active subscription per service type).
-
----
-
-
-## Seed Data
-
-Initialize:
-
-- At least 2 operators
-- Multiple plans per operator
-- Both active and inactive plans
-
----
-
-## (Optional) Testing
-
-- Unit tests for repositories
-- Unit tests for services
-- Controller tests
-
----
-
-## ✅ Submission Checklist
-
-- GitHub repository link
-- `pom.xml` contains required dependencies
-- Entities and relationships implemented
-- Services, transactions, and exceptions
-- DTOs and validation
-- Swagger UI accessible
-- README with run instructions
-- Seed data included
-
----
-
-## Technical Stack & Requirements
-
-* **Java 25**
-* **Spring Boot 4.x**
-* **Spring Data JPA** (Hibernate)
-* **Spring Security** (JWT Authentication)
-* **MySQL 8.0** (Database)
-* **Redis** (Token Blacklisting)
-* **MapStruct** (Object Mapping)
-* **Lombok** (Boilerplate reduction)
-* **Swagger/OpenAPI 3** (API Documentation)
-* **Maven** (Build Tool)
-* **Docker & Docker Compose** (Infrastructure)
-
-### Prerequisites
-
-Before running the application, ensure you have the following installed:
-
-* [JDK 25](https://www.oracle.com/java/technologies/downloads/)
-* [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-
----
+Business rules are implemented in the service layer.
+Controllers handle HTTP requests, while DTOs separate the
+API contract from the persistence model.
 
 ## Getting Started
 
-### 1. Infrastructure Setup (Database & Redis)
-
-The project uses Docker Compose to manage the MySQL database and Redis server.
-
-Make sure **Docker Desktop is running**, then open a terminal in the **project root directory** (where `docker-compose.yml` is located) and run:
-
-```bash
-docker-compose up -d
-```
-
-### 2. Run the Application
-
-Navigate to the `subscription-api` directory and run `SubscriptionApiApplication.java`
-
-
-### 3. API Documentation
-
-Once the app is running, access the Swagger UI at:
-`http://localhost:8080/swagger-ui.html`
-
----
-
-# Running the Application
-
-## Prerequisites
-
-Make sure the following are installed:
+### Prerequisites
 
 - Java 25
 - Maven
 - Docker and Docker Compose
 
-## Start the Infrastructure
+### 1. Configure environment variables
 
-From the project root, start MySQL and Redis:
+The application requires two environment variables:
 
-~~~bash
+| Variable | Purpose |
+|---|---|
+| `MYSQL_ROOT_PASSWORD` | Local MySQL password |
+| `JWT_SECRET` | JWT signing secret of at least 64 bytes |
+
+Generate a new signing secret for your local environment.
+Never commit actual secrets to version control.
+
+#### Windows PowerShell
+
+```powershell
+$env:MYSQL_ROOT_PASSWORD = [System.Net.NetworkCredential]::new(
+    '',
+    (Read-Host "MySQL root password" -AsSecureString)
+).Password
+
+$bytes = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+```
+
+#### Linux / macOS (Bash, with OpenSSL installed)
+
+```bash
+read -rsp "MySQL root password: " MYSQL_ROOT_PASSWORD
+echo
+export MYSQL_ROOT_PASSWORD
+export JWT_SECRET="$(openssl rand -hex 64)"
+```
+
+If an existing MySQL volume is reused, use its existing
+root password.
+
+### 2. Start the infrastructure
+
+From the repository root, run:
+
+```bash
 docker compose up -d
-~~~
+```
 
-You can verify that the containers are running with:
+The development infrastructure uses:
 
-~~~bash
-docker compose ps
-~~~
+| Service | Local port |
+|---|---:|
+| MySQL | 3307 |
+| Redis | 6379 |
 
-The application uses:
+### 3. Start the application
 
-- MySQL on host port `3307`
-- Redis on port `6379`
+In the same terminal session, run:
 
-## Build and Test
-
-Run the test suite from the project root:
-
-~~~bash
-mvn clean test
-~~~
-
-## Start the Application
-
-Start the Spring Boot application from the `subscription-api` module:
-
-~~~bash
+```bash
 mvn -pl subscription-api spring-boot:run
-~~~
+```
 
-Alternatively, run `SubscriptionApiApplication` directly from IntelliJ IDEA.
+Alternatively, configure the environment variables in
+IntelliJ IDEA and run `SubscriptionApiApplication`.
 
-## Swagger UI
+### 4. Explore the API
 
-Once the application is running, the API can be explored through Swagger UI:
+Swagger UI:
 
-`http://localhost:8080/swagger-ui.html`
+http://localhost:8080/swagger-ui.html
 
-Authentication is handled using JWT bearer tokens. Log in through the authentication endpoint and use the returned token with Swagger's **Authorize** button.
+OpenAPI specification:
 
-## Seeded Users
+http://localhost:8080/v3/api-docs
 
-The application automatically creates the following users for testing:
+Log in through the authentication endpoint and use the
+returned JWT with the Swagger Authorize button.
+
+## Example API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Register customer |
+| POST | `/api/v1/auth/login` | Authenticate |
+| POST | `/api/v1/auth/logout` | Log out |
+| GET | `/api/v1/operators` | Browse operators |
+| GET | `/api/v1/plans/active` | Browse active plans |
+| POST | `/api/v1/plans` | Create plan (admin) |
+| POST | `/api/v1/subscriptions` | Create subscription |
+| GET | `/api/v1/subscriptions/me` | View own subscriptions |
+| PATCH | `/api/v1/subscriptions/{id}/plan` | Change plan |
+| PATCH | `/api/v1/subscriptions/{id}/cancel` | Cancel subscription |
+
+The complete list of endpoints is available in Swagger UI.
+
+## Development Seed Data
+
+The application includes fictional development accounts:
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@example.com` | `password` |
-| Customer | `user@example.com` | `password` |
+| Admin | admin@example.com | password |
+| Customer | user@example.com | password |
 
-The admin user can manage operators and plans. The customer user can browse active plans and manage their own subscriptions.
+Sample operators and both active and inactive plans
+are also created automatically.
 
-## Seed Data
+These accounts are intended exclusively for local testing.
+Do not expose an installation containing these accounts
+to public networks.
 
-On startup, the application also creates sample data including:
+## Testing
 
-- Two operators
-- Multiple Internet and Mobile plans
-- Both active and inactive plans
+Run the automated application context test from the
+repository root:
 
-The seed process checks for existing data before creating the predefined operators and plans.
+```bash
+mvn clean test
+```
+
+The test uses an isolated H2 in-memory database, a temporary
+JWT secret and disabled Redis token blacklisting.
+
+Docker and external credentials are not required to run it.
+
+The test verifies application context initialization.
+Comprehensive automated tests for business rules, authorization
+and MySQL/Redis integration remain future improvements.
+
+## Scope and Limitations
+
+This is an educational backend project intended for local
+development, not a production-ready subscription platform.
+
+- No dedicated frontend or payment integration.
+- Limited automated test coverage.
+- Application-level subscription rules are not designed
+  to guarantee consistency under concurrent requests.
+- Hibernate manages the development database schema.
+- Production deployment would require further security
+  hardening and database migration management.
